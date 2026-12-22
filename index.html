@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" id="themeColorMeta" content="#f4f5f7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+  <title>Water, BMI &amp; TDEE</title>
+  <script>
+    (function () {
+      var valid = ["default", "dark", "ocean", "forest", "sunset"];
+      try {
+        var raw = localStorage.getItem("health_calc_state");
+        var theme = raw ? JSON.parse(raw).theme : localStorage.getItem("bmi_app_theme");
+        if (theme && valid.indexOf(theme) !== -1) {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+      } catch (e) {}
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --border-card: #e5e7eb;
+      --shadow-card: 0 8px 28px rgba(15, 23, 42, 0.05);
+      --text-primary: #111827;
+      --text-label: #374151;
+      --text-muted: #4b5563;
+      --bg-icon-btn: #f3f4f6;
+      --border-icon-btn: #e5e7eb;
+      --bg-icon-btn-hover: #e5e7eb;
+      --color-icon: #374151;
+      --bg-segment: #f3f4f6;
+      --bg-segment-active: #ffffff;
+      --text-segment-active: #111827;
+      --shadow-segment-active: 0 1px 4px rgba(15, 23, 42, 0.1);
+      --bg-input: #ffffff;
+      --border-input: #d1d5db;
+      --border-input-focus: #4b5563;
+      --focus-ring: #2563eb;
+      --bg-chip: #f9fafb;
+      --border-chip: #d1d5db;
+      --bg-chip-hover: #f3f4f6;
+      --bg-chip-active: #111827;
+      --text-chip-active: #ffffff;
+      --border-chip-active: #111827;
+      --bg-result: #f3f4f6;
+      --goal-bg: #f0fdf4;
+      --goal-border: #15803d;
+      --goal-text: #166534;
+      --bg-reset: #f3f4f6;
+      --border-reset: #d1d5db;
+      --bg-reset-hover: #e5e7eb;
+      --text-reset: #111827;
+      --bg-clear: #e5e7eb;
+      --bg-clear-hover: #d1d5db;
+      --text-clear: #111827;
+      --bg-backdrop: rgba(17, 24, 39, 0.42);
+      --bg-modal: #ffffff;
+      --border-modal: #e5e7eb;
+      --shadow-modal: 0 22px 50px rgba(15, 23, 42, 0.18);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #0d0f12;
+      --bg-card: #181a20;
+      --border-card: #242832;
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.5);
+      --text-primary: #f9fafb;
+      --text-label: #d1d5db;
+      --text-muted: #9ca3af;
+      --bg-icon-btn: #22252d;
+      --border-icon-btn: #323744;
+      --bg-icon-btn-hover: #2c313c;
+      --color-icon: #e5e7eb;
+      --bg-segment: #22252d;
+      --bg-segment-active: #323744;
+      --text-segment-active: #f9fafb;
+      --shadow-segment-active: 0 1px 4px rgba(0, 0, 0, 0.35);
+      --bg-input: #22252d;
+      --border-input: #383e4c;
+      --border-input-focus: #9ca3af;
+      --focus-ring: #60a5fa;
+      --bg-chip: #22252d;
+      --border-chip: #383e4c;
+      --bg-chip-hover: #2c313c;
+      --bg-chip-active: #f9fafb;
+      --text-chip-active: #111827;
+      --border-chip-active: #f9fafb;
+      --bg-result: #22252d;
+      --goal-bg: #12281c;
+      --goal-border: #4ade80;
+      --goal-text: #86efac;
+      --bg-reset: #22252d;
+      --border-reset: #383e4c;
+      --bg-reset-hover: #2c313c;
+      --text-reset: #f9fafb;
+      --bg-clear: #2b2f3a;
+      --bg-clear-hover: #3b4252;
+      --text-clear: #f9fafb;
+      --bg-backdrop: rgba(0, 0, 0, 0.65);
+      --bg-modal: #181a20;
+      --border-modal: #2a2f3b;
+      --shadow-modal: 0 22px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-theme="ocean"] {
+      color-scheme: light;
+      --bg-page: #dff4ff;
+      --bg-card: #ffffff;
+      --border-card: #7dd3fc;
+      --shadow-card: 0 12px 34px rgba(2, 132, 199, 0.16);
+      --text-primary: #0c4a6e;
+      --text-label: #075985;
+      --text-muted: #0369a1;
+      --bg-icon-btn: #e0f2fe;
+      --border-icon-btn: #7dd3fc;
+      --bg-icon-btn-hover: #bae6fd;
+      --color-icon: #0369a1;
+      --bg-segment: #e0f2fe;
+      --bg-segment-active: #0369a1;
+      --text-segment-active: #ffffff;
+      --shadow-segment-active: 0 1px 4px rgba(3, 105, 161, 0.25);
+      --bg-input: #f0f9ff;
+      --border-input: #7dd3fc;
+      --border-input-focus: #0369a1;
+      --focus-ring: #0369a1;
+      --bg-chip: #f0f9ff;
+      --border-chip: #7dd3fc;
+      --bg-chip-hover: #e0f2fe;
+      --bg-chip-active: #0369a1;
+      --text-chip-active: #ffffff;
+      --border-chip-active: #0369a1;
+      --bg-result: #e0f2fe;
+      --goal-bg: #bae6fd;
+      --goal-border: #0369a1;
+      --goal-text: #0c4a6e;
+      --bg-reset: #e0f2fe;
+      --border-reset: #7dd3fc;
+      --bg-reset-hover: #bae6fd;
+      --text-reset: #0c4a6e;
+      --bg-clear: #0369a1;
+      --bg-clear-hover: #075985;
+      --text-clear: #ffffff;
+      --bg-backdrop: rgba(7, 89, 133, 0.32);
+      --bg-modal: #ffffff;
+      --border-modal: #7dd3fc;
+      --shadow-modal: 0 22px 50px rgba(2, 132, 199, 0.22);
+    }
+
+    html[data-theme="forest"] {
+      color-scheme: light;
+      --bg-page: #dcfce7;
+      --bg-card: #ffffff;
+      --border-card: #86efac;
+      --shadow-card: 0 12px 34px rgba(22, 163, 74, 0.15);
+      --text-primary: #14532d;
+      --text-label: #166534;
+      --text-muted: #15803d;
+      --bg-icon-btn: #dcfce7;
+      --border-icon-btn: #86efac;
+      --bg-icon-btn-hover: #bbf7d0;
+      --color-icon: #15803d;
+      --bg-segment: #dcfce7;
+      --bg-segment-active: #15803d;
+      --text-segment-active: #ffffff;
+      --shadow-segment-active: 0 1px 4px rgba(21, 128, 61, 0.25);
+      --bg-input: #f0fdf4;
+      --border-input: #86efac;
+      --border-input-focus: #15803d;
+      --focus-ring: #15803d;
+      --bg-chip: #f0fdf4;
+      --border-chip: #86efac;
+      --bg-chip-hover: #dcfce7;
+      --bg-chip-active: #15803d;
+      --text-chip-active: #ffffff;
+      --border-chip-active: #15803d;
+      --bg-result: #dcfce7;
+      --goal-bg: #bbf7d0;
+      --goal-border: #15803d;
+      --goal-text: #14532d;
+      --bg-reset: #dcfce7;
+      --border-reset: #86efac;
+      --bg-reset-hover: #bbf7d0;
+      --text-reset: #14532d;
+      --bg-clear: #15803d;
+      --bg-clear-hover: #166534;
+      --text-clear: #ffffff;
+      --bg-backdrop: rgba(20, 83, 45, 0.3);
+      --bg-modal: #ffffff;
+      --border-modal: #86efac;
+      --shadow-modal: 0 22px 50px rgba(22, 163, 74, 0.2);
+    }
+
+    html[data-theme="sunset"] {
+      color-scheme: light;
+      --bg-page: #ffedd5;
+      --bg-card: #fffdfb;
+      --border-card: #fdba74;
+      --shadow-card: 0 12px 34px rgba(234, 88, 12, 0.16);
+      --text-primary: #7c2d12;
+      --text-label: #9a3412;
+      --text-muted: #c2410c;
+      --bg-icon-btn: #ffedd5;
+      --border-icon-btn: #fdba74;
+      --bg-icon-btn-hover: #fed7aa;
+      --color-icon: #c2410c;
+      --bg-segment: #ffedd5;
+      --bg-segment-active: #c2410c;
+      --text-segment-active: #ffffff;
+      --shadow-segment-active: 0 1px 4px rgba(194, 65, 12, 0.25);
+      --bg-input: #fff7ed;
+      --border-input: #fdba74;
+      --border-input-focus: #c2410c;
+      --focus-ring: #c2410c;
+      --bg-chip: #fff7ed;
+      --border-chip: #fdba74;
+      --bg-chip-hover: #ffedd5;
+      --bg-chip-active: #c2410c;
+      --text-chip-active: #ffffff;
+      --border-chip-active: #c2410c;
+      --bg-result: #ffedd5;
+      --goal-bg: #fed7aa;
+      --goal-border: #c2410c;
+      --goal-text: #7c2d12;
+      --bg-reset: #ffedd5;
+      --border-reset: #fdba74;
+      --bg-reset-hover: #fed7aa;
+      --text-reset: #7c2d12;
+      --bg-clear: #c2410c;
+      --bg-clear-hover: #9a3412;
+      --text-clear: #ffffff;
+      --bg-backdrop: rgba(154, 52, 18, 0.3);
+      --bg-modal: #fffdfb;
+      --border-modal: #fdba74;
+      --shadow-modal: 0 22px 50px rgba(234, 88, 12, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :is(.icon-btn, .tab-btn, .gender-btn, .activity-chip, .counter-btn, .reset-btn, .clear-btn, .close-btn, .theme-option):focus-visible {
+      outline: 2.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 22px;
+      padding: 20px 20px 22px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      border: 1px solid var(--border-icon-btn);
+      background-color: var(--bg-icon-btn);
+      color: var(--color-icon);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover { background-color: var(--bg-icon-btn-hover); }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .tabs {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: var(--bg-segment);
+      border: 1px solid var(--border-icon-btn);
+      height: 42px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 8px;
+      background-color: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn:hover:not(.active) { color: var(--text-primary); }
+    .tab-btn.active {
+      background-color: var(--bg-segment-active);
+      color: var(--text-segment-active);
+      box-shadow: var(--shadow-segment-active);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .field { margin-bottom: 14px; }
+    .field-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+    .field-row .field { flex: 1; margin-bottom: 0; }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-label);
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-input);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--border-input-focus);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 18%, transparent);
+    }
+
+    .gender-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      background-color: var(--bg-segment);
+      border: 1.5px solid var(--border-input);
+      height: 46px;
+      width: 152px;
+      flex-shrink: 0;
+    }
+
+    .gender-btn {
+      border: none;
+      border-radius: 8px;
+      background-color: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .gender-btn.active {
+      background-color: var(--bg-segment-active);
+      color: var(--text-segment-active);
+      box-shadow: var(--shadow-segment-active);
+    }
+
+    .activity-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .activity-chip {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-chip);
+      background-color: var(--bg-chip);
+      color: var(--text-label);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    .activity-chip:hover:not(.active) { background-color: var(--bg-chip-hover); }
+    .activity-chip:active { transform: scale(0.98); }
+    .activity-chip.span-2 { grid-column: span 2; justify-content: center; }
+
+    .activity-mult {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
+
+    .activity-chip.active {
+      background-color: var(--bg-chip-active);
+      border-color: var(--border-chip-active);
+      color: var(--text-chip-active);
+    }
+    .activity-chip.active .activity-mult { opacity: 1; }
+
+    .result-box {
+      width: 100%;
+      min-height: 76px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background-color: var(--bg-result);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    .result-value {
+      width: 100%;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      min-height: 41px;
+      overflow-wrap: anywhere;
+    }
+
+    .info-box {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background-color: var(--bg-result);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .info-box.empty {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .counter-box {
+      width: 100%;
+      padding: 10px;
+      border-radius: 14px;
+      background-color: var(--bg-result);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .counter-box.goal-reached {
+      background-color: var(--goal-bg);
+      border-color: var(--goal-border);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--goal-border) 20%, transparent);
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .counter-btn {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-input);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .counter-btn:hover { background-color: var(--bg-icon-btn-hover); }
+    .counter-btn:active { transform: scale(0.95); }
+    .counter-box.goal-reached .counter-btn { border-color: var(--goal-border); }
+
+    .counter-value {
+      flex: 1;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+    .counter-box.goal-reached .counter-value { color: var(--goal-text); }
+
+    .goal-status {
+      display: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--goal-text);
+      letter-spacing: 0.01em;
+    }
+    .counter-box.goal-reached .goal-status { display: block; }
+
+    .reset-btn,
+    .clear-btn {
+      width: 100%;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .reset-btn {
+      height: 44px;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--border-reset);
+      background-color: var(--bg-reset);
+      color: var(--text-reset);
+      font-size: 15px;
+    }
+    .reset-btn:hover { background-color: var(--bg-reset-hover); }
+
+    .clear-btn {
+      height: 46px;
+      margin-top: 2px;
+      border: none;
+      background-color: var(--bg-clear);
+      color: var(--text-clear);
+      font-size: 16px;
+    }
+    .clear-btn:hover { background-color: var(--bg-clear-hover); }
+
+    .reset-btn:active,
+    .clear-btn:active { transform: scale(0.985); }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-backdrop);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background-color: var(--bg-modal);
+      border: 1.5px solid var(--border-modal);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-modal);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--bg-icon-btn);
+      color: var(--color-icon);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+    .close-btn:hover { background-color: var(--bg-icon-btn-hover); }
+
+    .modal-section { margin-bottom: 20px; }
+    .modal-section:last-child { margin-bottom: 0; }
+
+    .section-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .theme-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-option {
+      width: 100%;
+      height: 52px;
+      padding: 0 16px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1.5px solid transparent;
+      transition: border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .theme-option:active { transform: scale(0.99); }
+
+    .theme-option-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .theme-option[data-theme-choice="default"] { background: #fff; color: #111827; border-color: #e5e7eb; }
+    .theme-option[data-theme-choice="default"] .theme-swatch { background: #f3f4f6; border: 1px solid #d1d5db; }
+    .theme-option[data-theme-choice="default"].active { border-color: #1f2937; }
+
+    .theme-option[data-theme-choice="dark"] { background: #181a20; color: #f9fafb; border-color: #2a2f3b; }
+    .theme-option[data-theme-choice="dark"] .theme-swatch { background: #0d0f12; border: 1px solid #383e4c; }
+    .theme-option[data-theme-choice="dark"].active { border-color: #f9fafb; }
+
+    .theme-option[data-theme-choice="ocean"] { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+    .theme-option[data-theme-choice="ocean"] .theme-swatch { background: linear-gradient(135deg, #38bdf8, #0369a1); border: 1px solid #0369a1; }
+    .theme-option[data-theme-choice="ocean"].active { border-color: #0369a1; box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.22); }
+
+    .theme-option[data-theme-choice="forest"] { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .theme-option[data-theme-choice="forest"] .theme-swatch { background: linear-gradient(135deg, #4ade80, #15803d); border: 1px solid #15803d; }
+    .theme-option[data-theme-choice="forest"].active { border-color: #15803d; box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.22); }
+
+    .theme-option[data-theme-choice="sunset"] { background: #ffedd5; color: #7c2d12; border-color: #fdba74; }
+    .theme-option[data-theme-choice="sunset"] .theme-swatch { background: linear-gradient(135deg, #fb923c, #c2410c); border: 1px solid #c2410c; }
+    .theme-option[data-theme-choice="sunset"].active { border-color: #c2410c; box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.22); }
+
+    .theme-status {
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .theme-option.active .theme-status { display: inline; }
+  </style>
+</head>
+<body>
+  <main id="mainCard" class="card" aria-label="Water, BMI and TDEE Calculator">
+    <header class="card-header">
+      <button
+        type="button"
+        id="settingsBtn"
+        class="icon-btn"
+        aria-label="Settings"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="settingsModal"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+
+      <div class="tabs" role="tablist" aria-label="Calculator mode">
+        <button type="button" id="tabWater" class="tab-btn active" role="tab" data-tab="water" aria-selected="true" aria-controls="panelWater" tabindex="0">Water</button>
+        <button type="button" id="tabBmi" class="tab-btn" role="tab" data-tab="bmi" aria-selected="false" aria-controls="panelBmi" tabindex="-1">BMI</button>
+        <button type="button" id="tabTdee" class="tab-btn" role="tab" data-tab="tdee" aria-selected="false" aria-controls="panelTdee" tabindex="-1">TDEE</button>
+      </div>
+    </header>
+
+    <!-- Water Panel -->
+    <section id="panelWater" class="tab-panel active" role="tabpanel" aria-labelledby="tabWater">
+      <div class="field">
+        <label class="field-label" for="waterWeightInput">Weight (kg)</label>
+        <input id="waterWeightInput" class="field-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <div class="field-label">Recommended Water (30–35 ml/kg)</div>
+        <div id="waterGoalBox" class="info-box empty" aria-live="polite">—</div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">Water Counter</div>
+        <div id="waterCounterBox" class="counter-box" aria-live="polite">
+          <div class="counter-controls">
+            <button type="button" id="waterMinusBtn" class="counter-btn" aria-label="Subtract water">−</button>
+            <div id="waterCounterValue" class="counter-value">0 ml</div>
+            <button type="button" id="waterPlusBtn" class="counter-btn" aria-label="Add water">+</button>
+          </div>
+          <div class="goal-status">Goal reached!</div>
+        </div>
+      </div>
+
+      <button type="button" id="resetWaterBtn" class="reset-btn">Reset</button>
+      <button type="button" id="clearWaterBtn" class="clear-btn">Clear</button>
+    </section>
+
+    <!-- BMI Panel -->
+    <section id="panelBmi" class="tab-panel" role="tabpanel" aria-labelledby="tabBmi" hidden>
+      <div class="field">
+        <label class="field-label" for="heightInput">Height (cm)</label>
+        <input id="heightInput" class="field-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="weightInput">Weight (kg)</label>
+        <input id="weightInput" class="field-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <div class="field-label">BMI</div>
+        <div class="result-box" aria-live="polite">
+          <div id="bmiResult" class="result-value"></div>
+        </div>
+      </div>
+
+      <button type="button" id="clearBmiBtn" class="clear-btn">Clear</button>
+    </section>
+
+    <!-- TDEE Panel -->
+    <section id="panelTdee" class="tab-panel" role="tabpanel" aria-labelledby="tabTdee" hidden>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="ageInput">Age (years)</label>
+          <input id="ageInput" class="field-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="gender-group" role="radiogroup" aria-label="Gender">
+          <button type="button" class="gender-btn active" data-gender="male" role="radio" aria-checked="true">Male</button>
+          <button type="button" class="gender-btn" data-gender="female" role="radio" aria-checked="false">Female</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="tdeeHeightInput">Height (cm)</label>
+        <input id="tdeeHeightInput" class="field-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="tdeeWeightInput">Weight (kg)</label>
+        <input id="tdeeWeightInput" class="field-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="field">
+        <div class="field-label">Activity</div>
+        <div class="activity-grid" role="group" aria-label="Activity level">
+          <button type="button" class="activity-chip" data-multiplier="1.2" aria-pressed="false">
+            <span class="activity-mult">1.2</span><span>Sedentary</span>
+          </button>
+          <button type="button" class="activity-chip" data-multiplier="1.375" aria-pressed="false">
+            <span class="activity-mult">1.375</span><span>Light</span>
+          </button>
+          <button type="button" class="activity-chip" data-multiplier="1.55" aria-pressed="false">
+            <span class="activity-mult">1.55</span><span>Moderate</span>
+          </button>
+          <button type="button" class="activity-chip" data-multiplier="1.725" aria-pressed="false">
+            <span class="activity-mult">1.725</span><span>Very Active</span>
+          </button>
+          <button type="button" class="activity-chip span-2" data-multiplier="1.9" aria-pressed="false">
+            <span class="activity-mult">1.9</span><span>Extra Active</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div id="tdeeResultLabel" class="field-label">BMR</div>
+        <div class="result-box" aria-live="polite">
+          <div id="tdeeResult" class="result-value"></div>
+        </div>
+      </div>
+
+      <button type="button" id="clearTdeeBtn" class="clear-btn">Clear</button>
+    </section>
+  </main>
+
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle" class="modal-title">Settings</h2>
+        <button type="button" id="closeSettingsBtn" class="close-btn" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-section">
+        <label class="section-label" for="waterStepInput">Water Step (ml)</label>
+        <input id="waterStepInput" class="field-input" type="text" inputmode="decimal" placeholder="200" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="modal-section">
+        <div class="section-label">Themes</div>
+        <div class="theme-list" role="radiogroup" aria-label="Themes">
+          <button type="button" class="theme-option" data-theme-choice="default" role="radio" aria-checked="true">
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Default</span></span>
+            <span class="theme-status">Active</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="dark" role="radio" aria-checked="false">
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Dark</span></span>
+            <span class="theme-status">Active</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="ocean" role="radio" aria-checked="false">
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Ocean</span></span>
+            <span class="theme-status">Active</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="forest" role="radio" aria-checked="false">
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Forest</span></span>
+            <span class="theme-status">Active</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="sunset" role="radio" aria-checked="false">
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Sunset</span></span>
+            <span class="theme-status">Active</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STATE_KEY = "health_calc_state";
+      const DEFAULT_WATER_STEP = 200;
+      const VALID_THEMES = ["default", "dark", "ocean", "forest", "sunset"];
+      const VALID_TABS = ["water", "bmi", "tdee"];
+      const VALID_MULTIPLIERS = [1.2, 1.375, 1.55, 1.725, 1.9];
+      const EPSILON = 1e-9;
+
+      const $ = (id) => document.getElementById(id);
+      const mainCard = $("mainCard");
+      const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+      const panels = {
+        water: $("panelWater"),
+        bmi: $("panelBmi"),
+        tdee: $("panelTdee")
+      };
+
+      const heightInputs = [$("heightInput"), $("tdeeHeightInput")];
+      const weightInputs = [$("weightInput"), $("waterWeightInput"), $("tdeeWeightInput")];
+      const ageInput = $("ageInput");
+      const waterStepInput = $("waterStepInput");
+
+      const bmiResult = $("bmiResult");
+      const waterGoalBox = $("waterGoalBox");
+      const waterCounterBox = $("waterCounterBox");
+      const waterCounterValue = $("waterCounterValue");
+      const tdeeResultLabel = $("tdeeResultLabel");
+      const tdeeResult = $("tdeeResult");
+
+      const genderButtons = Array.from(document.querySelectorAll(".gender-btn"));
+      const activityChips = Array.from(document.querySelectorAll(".activity-chip"));
+      const themeButtons = Array.from(document.querySelectorAll(".theme-option"));
+      const settingsBtn = $("settingsBtn");
+      const settingsModal = $("settingsModal");
+      const closeSettingsBtn = $("closeSettingsBtn");
+
+      const defaultState = {
+        theme: "default",
+        activeTab: "water",
+        height: "",
+        weight: "",
+        age: "",
+        gender: "male",
+        multiplier: null,
+        waterMl: 0,
+        waterStep: String(DEFAULT_WATER_STEP)
+      };
+
+      function sanitizeDecimal(raw) {
+        const cleaned = String(raw || "").replace(/[^0-9.,]/g, "");
+        let out = "";
+        let hasSep = false;
+        for (let i = 0; i < cleaned.length; i += 1) {
+          const ch = cleaned[i];
+          if (ch === "." || ch === ",") {
+            if (!hasSep) {
+              out += ch;
+              hasSep = true;
+            }
+          } else {
+            out += ch;
+          }
+        }
+        return out;
+      }
+
+      function parseDecimal(val) {
+        const norm = String(val || "").replace(",", ".");
+        if (!norm || norm === ".") return NaN;
+        const num = parseFloat(norm);
+        return Number.isFinite(num) && num >= 0 ? num : NaN;
+      }
+
+      function formatFixed2(num) {
+        return Number.isFinite(num) ? num.toFixed(2) : "";
+      }
+
+      function formatSmart(num) {
+        return Number.isFinite(num) ? Number(num.toFixed(2)).toString() : "0";
+      }
+
+      function roundSafe(num) {
+        return Math.round(num * 1e6) / 1e6;
+      }
+
+      function loadState() {
+        const s = { ...defaultState };
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (VALID_THEMES.includes(parsed.theme)) s.theme = parsed.theme;
+              if (VALID_TABS.includes(parsed.activeTab)) s.activeTab = parsed.activeTab;
+              if (typeof parsed.height === "string") s.height = sanitizeDecimal(parsed.height);
+              if (typeof parsed.weight === "string") s.weight = sanitizeDecimal(parsed.weight);
+              if (typeof parsed.age === "string") s.age = sanitizeDecimal(parsed.age);
+              if (parsed.gender === "male" || parsed.gender === "female") s.gender = parsed.gender;
+              if (VALID_MULTIPLIERS.includes(parsed.multiplier)) s.multiplier = parsed.multiplier;
+              if (Number.isFinite(parsed.waterMl) && parsed.waterMl >= 0) s.waterMl = roundSafe(parsed.waterMl);
+              if (typeof parsed.waterStep === "string") s.waterStep = sanitizeDecimal(parsed.waterStep);
+            }
+          } else {
+            // Migrate legacy keys if present
+            const oldTheme = localStorage.getItem("bmi_app_theme");
+            if (VALID_THEMES.includes(oldTheme)) s.theme = oldTheme;
+            const oldStep = localStorage.getItem("bmi_app_water_step");
+            if (oldStep && parseDecimal(oldStep) > 0) s.waterStep = sanitizeDecimal(oldStep);
+          }
+        } catch (e) {}
+        return s;
+      }
+
+      const state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getWaterStep() {
+        const parsed = parseDecimal(state.waterStep);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_WATER_STEP;
+      }
+
+      function setTextIfChanged(el, text) {
+        if (el.textContent !== text) el.textContent = text;
+      }
+
+      function applySanitized(input) {
+        const original = input.value;
+        const sanitized = sanitizeDecimal(original);
+        if (original !== sanitized) {
+          const start = typeof input.selectionStart === "number" ? input.selectionStart : original.length;
+          const nextPos = Math.min(sanitizeDecimal(original.slice(0, start)).length, sanitized.length);
+          input.value = sanitized;
+          if (typeof input.setSelectionRange === "function") {
+            input.setSelectionRange(nextPos, nextPos);
+          }
+        }
+        return input.value;
+      }
+
+      function syncInputs(inputs, value, exclude) {
+        inputs.forEach((el) => {
+          if (el !== exclude && el.value !== value) el.value = value;
+        });
+      }
+
+      function updateBMI() {
+        const h = parseDecimal(state.height);
+        const w = parseDecimal(state.weight);
+        if (h > 0 && w > 0) {
+          const m = h / 100;
+          setTextIfChanged(bmiResult, formatFixed2(w / (m * m)));
+        } else {
+          setTextIfChanged(bmiResult, "");
+        }
+      }
+
+      function updateWater() {
+        const w = parseDecimal(state.weight);
+        const minGoal = w > 0 ? w * 30 : 0;
+        if (minGoal > 0) {
+          const maxGoal = w * 35;
+          setTextIfChanged(waterGoalBox, `${formatSmart(minGoal)} – ${formatSmart(maxGoal)} ml`);
+          waterGoalBox.classList.remove("empty");
+        } else {
+          setTextIfChanged(waterGoalBox, "—");
+          waterGoalBox.classList.add("empty");
+        }
+
+        setTextIfChanged(waterCounterValue, `${formatSmart(state.waterMl)} ml`);
+        waterCounterBox.classList.toggle("goal-reached", minGoal > 0 && state.waterMl + EPSILON >= minGoal);
+      }
+
+      function updateTDEE() {
+        const age = parseDecimal(state.age);
+        const h = parseDecimal(state.height);
+        const w = parseDecimal(state.weight);
+
+        setTextIfChanged(tdeeResultLabel, state.multiplier === null ? "BMR" : "TDEE");
+
+        if (age > 0 && h > 0 && w > 0) {
+          const offset = state.gender === "male" ? 5 : -161;
+          const bmr = 10 * w + 6.25 * h - 5 * age + offset;
+          const val = state.multiplier === null ? bmr : bmr * state.multiplier;
+          setTextIfChanged(tdeeResult, val > 0 ? formatFixed2(val) : "");
+        } else {
+          setTextIfChanged(tdeeResult, "");
+        }
+      }
+
+      function renderAll() {
+        updateBMI();
+        updateWater();
+        updateTDEE();
+      }
+
+      function applyTheme(theme, persist = true) {
+        state.theme = VALID_THEMES.includes(theme) ? theme : "default";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        const themeColors = { default: "#f4f5f7", dark: "#0d0f12", ocean: "#dff4ff", forest: "#dcfce7", sunset: "#ffedd5" };
+        const metaTheme = document.getElementById("themeColorMeta");
+        if (metaTheme) metaTheme.setAttribute("content", themeColors[state.theme] || "#f4f5f7");
+        themeButtons.forEach((btn) => {
+          const active = btn.dataset.themeChoice === state.theme;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-checked", String(active));
+          btn.setAttribute("tabindex", active ? "0" : "-1");
+        });
+        if (persist) saveState();
+      }
+
+      function switchTab(mode, persist = true) {
+        state.activeTab = VALID_TABS.includes(mode) ? mode : "water";
+        tabButtons.forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+          btn.setAttribute("tabindex", active ? "0" : "-1");
+        });
+        Object.keys(panels).forEach((key) => {
+          const active = key === state.activeTab;
+          panels[key].classList.toggle("active", active);
+          panels[key].hidden = !active;
+        });
+        if (persist) saveState();
+      }
+
+      function applyGender(gender, persist = true) {
+        state.gender = gender === "female" ? "female" : "male";
+        genderButtons.forEach((btn) => {
+          const active = btn.dataset.gender === state.gender;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-checked", String(active));
+        });
+        updateTDEE();
+        if (persist) saveState();
+      }
+
+      function applyMultiplier(mult, persist = true) {
+        state.multiplier = VALID_MULTIPLIERS.includes(mult) ? mult : null;
+        activityChips.forEach((chip) => {
+          const active = state.multiplier !== null && parseFloat(chip.dataset.multiplier) === state.multiplier;
+          chip.classList.toggle("active", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+        updateTDEE();
+        if (persist) saveState();
+      }
+
+      function openSettings() {
+        settingsModal.classList.add("open");
+        settingsBtn.setAttribute("aria-expanded", "true");
+        mainCard.setAttribute("inert", "");
+        closeSettingsBtn.focus();
+      }
+
+      function closeSettings() {
+        const parsed = parseDecimal(waterStepInput.value);
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+          state.waterStep = String(DEFAULT_WATER_STEP);
+          waterStepInput.value = state.waterStep;
+          saveState();
+        }
+        settingsModal.classList.remove("open");
+        settingsBtn.setAttribute("aria-expanded", "false");
+        mainCard.removeAttribute("inert");
+        settingsBtn.focus();
+      }
+
+      // Hydrate UI from saved state
+      applyTheme(state.theme, false);
+      switchTab(state.activeTab, false);
+      syncInputs(heightInputs, state.height);
+      syncInputs(weightInputs, state.weight);
+      ageInput.value = state.age;
+      waterStepInput.value = parseDecimal(state.waterStep) > 0 ? state.waterStep : String(DEFAULT_WATER_STEP);
+      applyGender(state.gender, false);
+      applyMultiplier(state.multiplier, false);
+      renderAll();
+
+      // Tabs + keyboard arrow navigation
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        btn.addEventListener("keydown", (e) => {
+          let next = null;
+          if (e.key === "ArrowRight") next = (idx + 1) % tabButtons.length;
+          else if (e.key === "ArrowLeft") next = (idx - 1 + tabButtons.length) % tabButtons.length;
+          if (next !== null) {
+            e.preventDefault();
+            switchTab(tabButtons[next].dataset.tab);
+            tabButtons[next].focus();
+          }
+        });
+      });
+
+      // Height & Weight synced inputs
+      heightInputs.forEach((input) => {
+        input.addEventListener("input", () => {
+          state.height = applySanitized(input);
+          syncInputs(heightInputs, state.height, input);
+          saveState();
+          renderAll();
+        });
+      });
+
+      weightInputs.forEach((input) => {
+        input.addEventListener("input", () => {
+          state.weight = applySanitized(input);
+          syncInputs(weightInputs, state.weight, input);
+          saveState();
+          renderAll();
+        });
+      });
+
+      ageInput.addEventListener("input", () => {
+        state.age = applySanitized(ageInput);
+        saveState();
+        updateTDEE();
+      });
+
+      waterStepInput.addEventListener("input", () => {
+        state.waterStep = applySanitized(waterStepInput);
+        saveState();
+      });
+
+      // Water controls
+      $("waterPlusBtn").addEventListener("click", () => {
+        state.waterMl = roundSafe(state.waterMl + getWaterStep());
+        saveState();
+        updateWater();
+      });
+
+      $("waterMinusBtn").addEventListener("click", () => {
+        state.waterMl = roundSafe(Math.max(0, state.waterMl - getWaterStep()));
+        saveState();
+        updateWater();
+      });
+
+      $("resetWaterBtn").addEventListener("click", () => {
+        state.waterMl = 0;
+        saveState();
+        updateWater();
+      });
+
+      // Gender & Activity
+      genderButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyGender(btn.dataset.gender));
+      });
+
+      activityChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const mult = parseFloat(chip.dataset.multiplier);
+          applyMultiplier(state.multiplier === mult ? null : mult);
+        });
+      });
+
+      // Clear actions
+      $("clearBmiBtn").addEventListener("click", () => {
+        state.height = "";
+        state.weight = "";
+        syncInputs(heightInputs, "");
+        syncInputs(weightInputs, "");
+        saveState();
+        renderAll();
+        heightInputs[0].focus();
+      });
+
+      $("clearWaterBtn").addEventListener("click", () => {
+        state.weight = "";
+        state.waterMl = 0;
+        syncInputs(weightInputs, "");
+        saveState();
+        renderAll();
+        weightInputs[1].focus();
+      });
+
+      $("clearTdeeBtn").addEventListener("click", () => {
+        state.age = "";
+        state.height = "";
+        state.weight = "";
+        ageInput.value = "";
+        syncInputs(heightInputs, "");
+        syncInputs(weightInputs, "");
+        applyMultiplier(null, false);
+        saveState();
+        renderAll();
+        ageInput.focus();
+      });
+
+      // Settings modal & themes
+      settingsBtn.addEventListener("click", openSettings);
+      closeSettingsBtn.addEventListener("click", closeSettings);
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) closeSettings();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && settingsModal.classList.contains("open")) closeSettings();
+      });
+
+      themeButtons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
+        btn.addEventListener("keydown", (e) => {
+          let next = null;
+          if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (idx + 1) % themeButtons.length;
+          else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (idx - 1 + themeButtons.length) % themeButtons.length;
+          if (next !== null) {
+            e.preventDefault();
+            applyTheme(themeButtons[next].dataset.themeChoice);
+            themeButtons[next].focus();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
