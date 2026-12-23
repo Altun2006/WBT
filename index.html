@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" id="colorSchemeMeta" content="only light" />
   <meta name="theme-color" id="themeColorMeta" content="#f4f5f7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
@@ -12,12 +13,14 @@
   <title>Water, BMI &amp; TDEE</title>
   <script>
     (function () {
-      var valid = ["default", "dark", "ocean", "forest", "sunset"];
+      var valid = ["default", "dark", "ocean", "forest", "sunset", "lavender", "rose"];
       try {
         var raw = localStorage.getItem("health_calc_state");
         var theme = raw ? JSON.parse(raw).theme : localStorage.getItem("bmi_app_theme");
         if (theme && valid.indexOf(theme) !== -1) {
           document.documentElement.setAttribute("data-theme", theme);
+          var cs = document.getElementById("colorSchemeMeta");
+          if (cs) cs.setAttribute("content", theme === "dark" ? "only dark" : "only light");
         }
       } catch (e) {}
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
@@ -29,7 +32,7 @@
   </script>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: only light;
       --bg-page: #f4f5f7;
       --bg-card: #ffffff;
       --border-card: #e5e7eb;
@@ -73,7 +76,7 @@
     }
 
     html[data-theme="dark"] {
-      color-scheme: dark;
+      color-scheme: only dark;
       --bg-page: #0d0f12;
       --bg-card: #181a20;
       --border-card: #242832;
@@ -117,141 +120,245 @@
     }
 
     html[data-theme="ocean"] {
-      color-scheme: light;
-      --bg-page: #dff4ff;
-      --bg-card: #ffffff;
-      --border-card: #7dd3fc;
-      --shadow-card: 0 12px 34px rgba(2, 132, 199, 0.16);
-      --text-primary: #0c4a6e;
-      --text-label: #075985;
-      --text-muted: #0369a1;
-      --bg-icon-btn: #e0f2fe;
-      --border-icon-btn: #7dd3fc;
-      --bg-icon-btn-hover: #bae6fd;
-      --color-icon: #0369a1;
-      --bg-segment: #e0f2fe;
-      --bg-segment-active: #0369a1;
+      color-scheme: only light;
+      /* Deep ocean teal accent + warm sky-sand surface pairing */
+      --bg-page: #e2f1f5;
+      --bg-card: #fffdfb;
+      --border-card: #88c5d4;
+      --shadow-card: 0 12px 34px rgba(15, 76, 92, 0.14);
+      --text-primary: #0f3542;
+      --text-label: #155e75;
+      --text-muted: #0e7490;
+      --bg-icon-btn: #e6f4f7;
+      --border-icon-btn: #9cd0dc;
+      --bg-icon-btn-hover: #cfe8ee;
+      --color-icon: #0e7490;
+      --bg-segment: #e6f4f7;
+      --bg-segment-active: #0e7490;
       --text-segment-active: #ffffff;
-      --shadow-segment-active: 0 1px 4px rgba(3, 105, 161, 0.25);
-      --bg-input: #f0f9ff;
-      --border-input: #7dd3fc;
-      --border-input-focus: #0369a1;
-      --focus-ring: #0369a1;
-      --bg-chip: #f0f9ff;
-      --border-chip: #7dd3fc;
-      --bg-chip-hover: #e0f2fe;
-      --bg-chip-active: #0369a1;
+      --shadow-segment-active: 0 2px 6px rgba(14, 116, 144, 0.24);
+      --bg-input: #f2f9fb;
+      --border-input: #88c5d4;
+      --border-input-focus: #0e7490;
+      --focus-ring: #0e7490;
+      --bg-chip: #f2f9fb;
+      --border-chip: #9cd0dc;
+      --bg-chip-hover: #e2f2f6;
+      --bg-chip-active: #0e7490;
       --text-chip-active: #ffffff;
-      --border-chip-active: #0369a1;
-      --bg-result: #e0f2fe;
-      --goal-bg: #bae6fd;
-      --goal-border: #0369a1;
-      --goal-text: #0c4a6e;
-      --bg-reset: #e0f2fe;
-      --border-reset: #7dd3fc;
-      --bg-reset-hover: #bae6fd;
-      --text-reset: #0c4a6e;
-      --bg-clear: #0369a1;
-      --bg-clear-hover: #075985;
+      --border-chip-active: #0e7490;
+      --bg-result: #edf4f2;
+      --goal-bg: #d1fae5;
+      --goal-border: #047857;
+      --goal-text: #064e3b;
+      --bg-reset: #e6f4f7;
+      --border-reset: #88c5d4;
+      --bg-reset-hover: #cfe8ee;
+      --text-reset: #0f3542;
+      --bg-clear: #0e7490;
+      --bg-clear-hover: #155e75;
       --text-clear: #ffffff;
-      --bg-backdrop: rgba(7, 89, 133, 0.32);
-      --bg-modal: #ffffff;
-      --border-modal: #7dd3fc;
-      --shadow-modal: 0 22px 50px rgba(2, 132, 199, 0.22);
+      --bg-backdrop: rgba(15, 53, 66, 0.34);
+      --bg-modal: #fffdfb;
+      --border-modal: #88c5d4;
+      --shadow-modal: 0 22px 50px rgba(15, 76, 92, 0.2);
     }
 
     html[data-theme="forest"] {
-      color-scheme: light;
-      --bg-page: #dcfce7;
-      --bg-card: #ffffff;
-      --border-card: #86efac;
-      --shadow-card: 0 12px 34px rgba(22, 163, 74, 0.15);
-      --text-primary: #14532d;
+      color-scheme: only light;
+      /* Pine green accent + warm linen-sage surface pairing */
+      --bg-page: #e8f0e8;
+      --bg-card: #fffdf8;
+      --border-card: #90bfa0;
+      --shadow-card: 0 12px 34px rgba(22, 101, 52, 0.14);
+      --text-primary: #143022;
       --text-label: #166534;
       --text-muted: #15803d;
-      --bg-icon-btn: #dcfce7;
-      --border-icon-btn: #86efac;
-      --bg-icon-btn-hover: #bbf7d0;
-      --color-icon: #15803d;
-      --bg-segment: #dcfce7;
-      --bg-segment-active: #15803d;
+      --bg-icon-btn: #edf5ee;
+      --border-icon-btn: #a6cfb3;
+      --bg-icon-btn-hover: #d8eadc;
+      --color-icon: #166534;
+      --bg-segment: #edf5ee;
+      --bg-segment-active: #166534;
       --text-segment-active: #ffffff;
-      --shadow-segment-active: 0 1px 4px rgba(21, 128, 61, 0.25);
-      --bg-input: #f0fdf4;
-      --border-input: #86efac;
-      --border-input-focus: #15803d;
-      --focus-ring: #15803d;
-      --bg-chip: #f0fdf4;
-      --border-chip: #86efac;
-      --bg-chip-hover: #dcfce7;
-      --bg-chip-active: #15803d;
+      --shadow-segment-active: 0 2px 6px rgba(22, 101, 52, 0.24);
+      --bg-input: #f5faf5;
+      --border-input: #90bfa0;
+      --border-input-focus: #166534;
+      --focus-ring: #166534;
+      --bg-chip: #f5faf5;
+      --border-chip: #a6cfb3;
+      --bg-chip-hover: #e6f2e8;
+      --bg-chip-active: #166534;
       --text-chip-active: #ffffff;
-      --border-chip-active: #15803d;
-      --bg-result: #dcfce7;
-      --goal-bg: #bbf7d0;
-      --goal-border: #15803d;
-      --goal-text: #14532d;
-      --bg-reset: #dcfce7;
-      --border-reset: #86efac;
-      --bg-reset-hover: #bbf7d0;
-      --text-reset: #14532d;
-      --bg-clear: #15803d;
-      --bg-clear-hover: #166534;
+      --border-chip-active: #166534;
+      --bg-result: #f3f1e6;
+      --goal-bg: #ccfbf1;
+      --goal-border: #0f766e;
+      --goal-text: #115e59;
+      --bg-reset: #edf5ee;
+      --border-reset: #90bfa0;
+      --bg-reset-hover: #d8eadc;
+      --text-reset: #143022;
+      --bg-clear: #166534;
+      --bg-clear-hover: #14532d;
       --text-clear: #ffffff;
-      --bg-backdrop: rgba(20, 83, 45, 0.3);
-      --bg-modal: #ffffff;
-      --border-modal: #86efac;
-      --shadow-modal: 0 22px 50px rgba(22, 163, 74, 0.2);
+      --bg-backdrop: rgba(20, 48, 34, 0.34);
+      --bg-modal: #fffdf8;
+      --border-modal: #90bfa0;
+      --shadow-modal: 0 22px 50px rgba(22, 101, 52, 0.2);
     }
 
     html[data-theme="sunset"] {
-      color-scheme: light;
-      --bg-page: #ffedd5;
-      --bg-card: #fffdfb;
-      --border-card: #fdba74;
-      --shadow-card: 0 12px 34px rgba(234, 88, 12, 0.16);
-      --text-primary: #7c2d12;
-      --text-label: #9a3412;
-      --text-muted: #c2410c;
-      --bg-icon-btn: #ffedd5;
-      --border-icon-btn: #fdba74;
-      --bg-icon-btn-hover: #fed7aa;
-      --color-icon: #c2410c;
-      --bg-segment: #ffedd5;
-      --bg-segment-active: #c2410c;
+      color-scheme: only light;
+      /* Deep terracotta-plum accent + soft apricot-cream surface pairing */
+      --bg-page: #fbede4;
+      --bg-card: #fffaf7;
+      --border-card: #ebb096;
+      --shadow-card: 0 12px 34px rgba(154, 52, 18, 0.14);
+      --text-primary: #3b1d28;
+      --text-label: #7c2d12;
+      --text-muted: #9a3412;
+      --bg-icon-btn: #fbeee6;
+      --border-icon-btn: #f0bfa8;
+      --bg-icon-btn-hover: #f7dfd1;
+      --color-icon: #9a3412;
+      --bg-segment: #fbeee6;
+      --bg-segment-active: #9a3412;
       --text-segment-active: #ffffff;
-      --shadow-segment-active: 0 1px 4px rgba(194, 65, 12, 0.25);
-      --bg-input: #fff7ed;
-      --border-input: #fdba74;
-      --border-input-focus: #c2410c;
-      --focus-ring: #c2410c;
-      --bg-chip: #fff7ed;
-      --border-chip: #fdba74;
-      --bg-chip-hover: #ffedd5;
-      --bg-chip-active: #c2410c;
+      --shadow-segment-active: 0 2px 6px rgba(154, 52, 18, 0.24);
+      --bg-input: #fff5ef;
+      --border-input: #ebb096;
+      --border-input-focus: #9a3412;
+      --focus-ring: #9a3412;
+      --bg-chip: #fff5ef;
+      --border-chip: #f0bfa8;
+      --bg-chip-hover: #fae8dd;
+      --bg-chip-active: #9a3412;
       --text-chip-active: #ffffff;
-      --border-chip-active: #c2410c;
-      --bg-result: #ffedd5;
-      --goal-bg: #fed7aa;
-      --goal-border: #c2410c;
-      --goal-text: #7c2d12;
-      --bg-reset: #ffedd5;
-      --border-reset: #fdba74;
-      --bg-reset-hover: #fed7aa;
-      --text-reset: #7c2d12;
-      --bg-clear: #c2410c;
-      --bg-clear-hover: #9a3412;
+      --border-chip-active: #9a3412;
+      --bg-result: #f7ece8;
+      --goal-bg: #dcfce7;
+      --goal-border: #15803d;
+      --goal-text: #14532d;
+      --bg-reset: #fbeee6;
+      --border-reset: #ebb096;
+      --bg-reset-hover: #f7dfd1;
+      --text-reset: #3b1d28;
+      --bg-clear: #9a3412;
+      --bg-clear-hover: #7c2d12;
       --text-clear: #ffffff;
-      --bg-backdrop: rgba(154, 52, 18, 0.3);
-      --bg-modal: #fffdfb;
-      --border-modal: #fdba74;
-      --shadow-modal: 0 22px 50px rgba(234, 88, 12, 0.22);
+      --bg-backdrop: rgba(59, 29, 40, 0.34);
+      --bg-modal: #fffaf7;
+      --border-modal: #ebb096;
+      --shadow-modal: 0 22px 50px rgba(154, 52, 18, 0.2);
+    }
+
+    html[data-theme="lavender"] {
+      color-scheme: only light;
+      /* Deep indigo-violet accent + soft pearl-mint surface pairing */
+      --bg-page: #eeebfb;
+      --bg-card: #fefeff;
+      --border-card: #b6a6eb;
+      --shadow-card: 0 12px 34px rgba(91, 33, 182, 0.14);
+      --text-primary: #251b4a;
+      --text-label: #4c1d95;
+      --text-muted: #5b21b6;
+      --bg-icon-btn: #f1eefb;
+      --border-icon-btn: #c8bbf2;
+      --bg-icon-btn-hover: #e3ddf8;
+      --color-icon: #5b21b6;
+      --bg-segment: #f1eefb;
+      --bg-segment-active: #5b21b6;
+      --text-segment-active: #ffffff;
+      --shadow-segment-active: 0 2px 6px rgba(91, 33, 182, 0.24);
+      --bg-input: #f7f5fd;
+      --border-input: #b6a6eb;
+      --border-input-focus: #5b21b6;
+      --focus-ring: #5b21b6;
+      --bg-chip: #f7f5fd;
+      --border-chip: #c8bbf2;
+      --bg-chip-hover: #eae6f9;
+      --bg-chip-active: #5b21b6;
+      --text-chip-active: #ffffff;
+      --border-chip-active: #5b21b6;
+      --bg-result: #edf4f6;
+      --goal-bg: #dcfce7;
+      --goal-border: #15803d;
+      --goal-text: #14532d;
+      --bg-reset: #f1eefb;
+      --border-reset: #b6a6eb;
+      --bg-reset-hover: #e3ddf8;
+      --text-reset: #251b4a;
+      --bg-clear: #5b21b6;
+      --bg-clear-hover: #4c1d95;
+      --text-clear: #ffffff;
+      --bg-backdrop: rgba(37, 27, 74, 0.34);
+      --bg-modal: #fefeff;
+      --border-modal: #b6a6eb;
+      --shadow-modal: 0 22px 50px rgba(91, 33, 182, 0.2);
+    }
+
+    html[data-theme="rose"] {
+      color-scheme: only light;
+      /* Deep berry-rose accent + soft mist-slate surface pairing */
+      --bg-page: #f8e9ee;
+      --bg-card: #fffafb;
+      --border-card: #e3a7bb;
+      --shadow-card: 0 12px 34px rgba(159, 18, 57, 0.13);
+      --text-primary: #2d1828;
+      --text-label: #881337;
+      --text-muted: #9f1239;
+      --bg-icon-btn: #faedf1;
+      --border-icon-btn: #ecb9ca;
+      --bg-icon-btn-hover: #f3dbe3;
+      --color-icon: #9f1239;
+      --bg-segment: #faedf1;
+      --bg-segment-active: #9f1239;
+      --text-segment-active: #ffffff;
+      --shadow-segment-active: 0 2px 6px rgba(159, 18, 57, 0.24);
+      --bg-input: #fdf4f7;
+      --border-input: #e3a7bb;
+      --border-input-focus: #9f1239;
+      --focus-ring: #9f1239;
+      --bg-chip: #fdf4f7;
+      --border-chip: #ecb9ca;
+      --bg-chip-hover: #f6e2e8;
+      --bg-chip-active: #9f1239;
+      --text-chip-active: #ffffff;
+      --border-chip-active: #9f1239;
+      --bg-result: #f0eff6;
+      --goal-bg: #d1fae5;
+      --goal-border: #047857;
+      --goal-text: #064e3b;
+      --bg-reset: #faedf1;
+      --border-reset: #e3a7bb;
+      --bg-reset-hover: #f3dbe3;
+      --text-reset: #2d1828;
+      --bg-clear: #9f1239;
+      --bg-clear-hover: #881337;
+      --text-clear: #ffffff;
+      --bg-backdrop: rgba(45, 24, 40, 0.34);
+      --bg-modal: #fffafb;
+      --border-modal: #e3a7bb;
+      --shadow-modal: 0 22px 50px rgba(159, 18, 57, 0.18);
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-page);
+    }
+
+    html.theme-switching,
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+      transition: none !important;
     }
 
     body {
@@ -611,8 +718,6 @@
       justify-content: center;
       padding: 20px;
       z-index: 50;
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
     }
     .modal-backdrop.open { display: flex; }
 
@@ -624,7 +729,7 @@
       background-color: var(--bg-modal);
       border: 1.5px solid var(--border-modal);
       border-radius: 22px;
-      padding: 24px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-modal);
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
@@ -633,7 +738,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
     .modal-title {
@@ -656,7 +761,7 @@
     }
     .close-btn:hover { background-color: var(--bg-icon-btn-hover); }
 
-    .modal-section { margin-bottom: 20px; }
+    .modal-section { margin-bottom: 14px; }
     .modal-section:last-child { margin-bottom: 0; }
 
     .section-label {
@@ -672,13 +777,13 @@
     .theme-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
     }
 
     .theme-option {
       width: 100%;
-      height: 52px;
-      padding: 0 16px;
+      height: 44px;
+      padding: 0 14px;
       border-radius: 13px;
       display: flex;
       align-items: center;
@@ -711,17 +816,89 @@
     .theme-option[data-theme-choice="dark"] .theme-swatch { background: #0d0f12; border: 1px solid #383e4c; }
     .theme-option[data-theme-choice="dark"].active { border-color: #f9fafb; }
 
-    .theme-option[data-theme-choice="ocean"] { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
-    .theme-option[data-theme-choice="ocean"] .theme-swatch { background: linear-gradient(135deg, #38bdf8, #0369a1); border: 1px solid #0369a1; }
-    .theme-option[data-theme-choice="ocean"].active { border-color: #0369a1; box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.22); }
+    .theme-option[data-theme-choice="ocean"] { background: #e6f6fa; color: #0f2942; border-color: #7ec8d9; }
+    .theme-option[data-theme-choice="ocean"] .theme-swatch { background: linear-gradient(135deg, #0e7490 0%, #67c2d4 100%); border: 1px solid #0e7490; }
+    .theme-option[data-theme-choice="ocean"].active { border-color: #0e7490; box-shadow: 0 0 0 2px rgba(14, 116, 144, 0.22); }
 
-    .theme-option[data-theme-choice="forest"] { background: #dcfce7; color: #14532d; border-color: #86efac; }
-    .theme-option[data-theme-choice="forest"] .theme-swatch { background: linear-gradient(135deg, #4ade80, #15803d); border: 1px solid #15803d; }
-    .theme-option[data-theme-choice="forest"].active { border-color: #15803d; box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.22); }
+    .theme-option[data-theme-choice="forest"] { background: #edf7f1; color: #143022; border-color: #88c4a1; }
+    .theme-option[data-theme-choice="forest"] .theme-swatch { background: linear-gradient(135deg, #166534 0%, #d9ccb0 100%); border: 1px solid #166534; }
+    .theme-option[data-theme-choice="forest"].active { border-color: #166534; box-shadow: 0 0 0 2px rgba(22, 101, 52, 0.22); }
 
-    .theme-option[data-theme-choice="sunset"] { background: #ffedd5; color: #7c2d12; border-color: #fdba74; }
-    .theme-option[data-theme-choice="sunset"] .theme-swatch { background: linear-gradient(135deg, #fb923c, #c2410c); border: 1px solid #c2410c; }
-    .theme-option[data-theme-choice="sunset"].active { border-color: #c2410c; box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.22); }
+    .theme-option[data-theme-choice="sunset"] { background: #fff1eb; color: #3b1d2a; border-color: #f5b08f; }
+    .theme-option[data-theme-choice="sunset"] .theme-swatch { background: linear-gradient(135deg, #9a3412 0%, #f0b89e 100%); border: 1px solid #9d174d; }
+    .theme-option[data-theme-choice="sunset"].active { border-color: #9d174d; box-shadow: 0 0 0 2px rgba(157, 23, 77, 0.22); }
+
+    .theme-option[data-theme-choice="lavender"] { background: #f3f0ff; color: #271d4f; border-color: #b8a6f5; }
+    .theme-option[data-theme-choice="lavender"] .theme-swatch { background: linear-gradient(135deg, #5b21b6 0%, #99d0d6 100%); border: 1px solid #5b21b6; }
+    .theme-option[data-theme-choice="lavender"].active { border-color: #5b21b6; box-shadow: 0 0 0 2px rgba(91, 33, 182, 0.22); }
+
+    .theme-option[data-theme-choice="rose"] { background: #fff1f5; color: #2e1a2b; border-color: #ebafc2; }
+    .theme-option[data-theme-choice="rose"] .theme-swatch { background: linear-gradient(135deg, #9f1239 0%, #b8b5d8 100%); border: 1px solid #9f1239; }
+    .theme-option[data-theme-choice="rose"].active { border-color: #9f1239; box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.22); }
+
+    /* Dark mode styling for theme picker options so no bright boxes remain */
+    html[data-theme="dark"] .theme-option[data-theme-choice="default"] {
+      background: #22252d;
+      color: #f3f4f6;
+      border-color: #383e4c;
+    }
+    html[data-theme="dark"] .theme-option[data-theme-choice="default"] .theme-swatch {
+      background: #f3f4f6;
+      border: 1px solid #9ca3af;
+    }
+    html[data-theme="dark"] .theme-option[data-theme-choice="default"].active {
+      border-color: #f3f4f6;
+    }
+
+    html[data-theme="dark"] .theme-option[data-theme-choice="ocean"] {
+      background: #0b2436;
+      color: #bae6fd;
+      border-color: #0e7490;
+    }
+    html[data-theme="dark"] .theme-option[data-theme-choice="ocean"].active {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    html[data-theme="dark"] .theme-option[data-theme-choice="forest"] {
+      background: #0d261a;
+      color: #bbf7d0;
+      border-color: #166534;
+    }
+    html[data-theme="dark"] .theme-option[data-theme-choice="forest"].active {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
+    }
+
+    html[data-theme="dark"] .theme-option[data-theme-choice="sunset"] {
+      background: #2c1620;
+      color: #fed7aa;
+      border-color: #9d174d;
+    }
+    html[data-theme="dark"] .theme-option[data-theme-choice="sunset"].active {
+      border-color: #fb923c;
+      box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.25);
+    }
+
+    html[data-theme="dark"] .theme-option[data-theme-choice="lavender"] {
+      background: #1d1538;
+      color: #ddd6fe;
+      border-color: #5b21b6;
+    }
+    html[data-theme="dark"] .theme-option[data-theme-choice="lavender"].active {
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25);
+    }
+
+    html[data-theme="dark"] .theme-option[data-theme-choice="rose"] {
+      background: #2b1320;
+      color: #fecdd3;
+      border-color: #9f1239;
+    }
+    html[data-theme="dark"] .theme-option[data-theme-choice="rose"].active {
+      border-color: #fb7185;
+      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25);
+    }
 
     .theme-status {
       font-size: 13px;
@@ -882,7 +1059,7 @@
         <div class="section-label">Themes</div>
         <div class="theme-list" role="radiogroup" aria-label="Themes">
           <button type="button" class="theme-option" data-theme-choice="default" role="radio" aria-checked="true">
-            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Default</span></span>
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Light</span></span>
             <span class="theme-status">Active</span>
           </button>
           <button type="button" class="theme-option" data-theme-choice="dark" role="radio" aria-checked="false">
@@ -901,6 +1078,14 @@
             <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Sunset</span></span>
             <span class="theme-status">Active</span>
           </button>
+          <button type="button" class="theme-option" data-theme-choice="lavender" role="radio" aria-checked="false">
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Lavender</span></span>
+            <span class="theme-status">Active</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="rose" role="radio" aria-checked="false">
+            <span class="theme-option-left"><span class="theme-swatch" aria-hidden="true"></span><span>Rose</span></span>
+            <span class="theme-status">Active</span>
+          </button>
         </div>
       </div>
     </div>
@@ -910,7 +1095,7 @@
     (function () {
       const STATE_KEY = "health_calc_state";
       const DEFAULT_WATER_STEP = 200;
-      const VALID_THEMES = ["default", "dark", "ocean", "forest", "sunset"];
+      const VALID_THEMES = ["default", "dark", "ocean", "forest", "sunset", "lavender", "rose"];
       const VALID_TABS = ["water", "bmi", "tdee"];
       const VALID_MULTIPLIERS = [1.2, 1.375, 1.55, 1.725, 1.9];
       const EPSILON = 1e-9;
@@ -1110,9 +1295,11 @@
       function applyTheme(theme, persist = true) {
         state.theme = VALID_THEMES.includes(theme) ? theme : "default";
         document.documentElement.setAttribute("data-theme", state.theme);
-        const themeColors = { default: "#f4f5f7", dark: "#0d0f12", ocean: "#dff4ff", forest: "#dcfce7", sunset: "#ffedd5" };
+        const themeColors = { default: "#f4f5f7", dark: "#0d0f12", ocean: "#e4f3f7", forest: "#e7f3ec", sunset: "#fff0e5", lavender: "#f0ecfe", rose: "#fcefef" };
         const metaTheme = document.getElementById("themeColorMeta");
         if (metaTheme) metaTheme.setAttribute("content", themeColors[state.theme] || "#f4f5f7");
+        const metaScheme = document.getElementById("colorSchemeMeta");
+        if (metaScheme) metaScheme.setAttribute("content", state.theme === "dark" ? "only dark" : "only light");
         themeButtons.forEach((btn) => {
           const active = btn.dataset.themeChoice === state.theme;
           btn.classList.toggle("active", active);
@@ -1267,38 +1454,28 @@
         });
       });
 
-      // Clear actions
-      $("clearBmiBtn").addEventListener("click", () => {
+      // Clear actions — any Clear button wipes all entered data across all tabs
+      function clearAllData(focusEl) {
         state.height = "";
         state.weight = "";
-        syncInputs(heightInputs, "");
-        syncInputs(weightInputs, "");
-        saveState();
-        renderAll();
-        heightInputs[0].focus();
-      });
-
-      $("clearWaterBtn").addEventListener("click", () => {
-        state.weight = "";
-        state.waterMl = 0;
-        syncInputs(weightInputs, "");
-        saveState();
-        renderAll();
-        weightInputs[1].focus();
-      });
-
-      $("clearTdeeBtn").addEventListener("click", () => {
         state.age = "";
-        state.height = "";
-        state.weight = "";
+        state.waterMl = 0;
+        state.gender = "male";
+        state.multiplier = null;
+
         ageInput.value = "";
         syncInputs(heightInputs, "");
         syncInputs(weightInputs, "");
+        applyGender("male", false);
         applyMultiplier(null, false);
         saveState();
         renderAll();
-        ageInput.focus();
-      });
+        if (focusEl) focusEl.focus();
+      }
+
+      $("clearBmiBtn").addEventListener("click", () => clearAllData(heightInputs[0]));
+      $("clearWaterBtn").addEventListener("click", () => clearAllData(weightInputs[1]));
+      $("clearTdeeBtn").addEventListener("click", () => clearAllData(ageInput));
 
       // Settings modal & themes
       settingsBtn.addEventListener("click", openSettings);
